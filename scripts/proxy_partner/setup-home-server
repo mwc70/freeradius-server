@@ -1,0 +1,38 @@
+#! /bin/sh
+#
+# setup-procy-server	  Copy required configuration files for a home server installation
+#
+# Version:	$Id$
+#
+
+set -e
+
+# Check if the root directory argument was provided
+if [ -z "$1" ]; then
+    echo "Usage: $0 <root_directory>"
+    exit 1
+fi
+
+# Strip any trailing slash so path concatenation stays clean
+ROOT_DIR="${1%/}"
+
+# Verify the directory actually exists
+if [ ! -d "$ROOT_DIR" ]; then
+    echo "Error: Directory '$ROOT_DIR' does not exist."
+    exit 1
+fi
+
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+
+# TODO: deal with /etc/raddb/certs
+
+cp $SCRIPT_DIR/eap $ROOT_DIR/etc/raddb/mods-available
+cp $SCRIPT_DIR/authorize $ROOT_DIR/etc/raddb/mods-config/files
+cp $SCRIPT_DIR/coa-home $ROOT_DIR/etc/raddb/sites-available/coa
+cp $SCRIPT_DIR/default-home $ROOT_DIR/etc/raddb/sites-available/default
+cp $SCRIPT_DIR/inner-tunnel $ROOT_DIR/etc/raddb/sites-available
+cp $SCRIPT_DIR/status $ROOT_DIR/etc/raddb/sites-available
+ln -s $ROOT_DIR/etc/raddb/sites-available/coa $ROOT_DIR/etc/raddb/sites-enabled/coa
+ln -s $ROOT_DIR/etc/raddb/sites-available/status $ROOT_DIR/etc/raddb/sites-enabled/status
+
+exit $?

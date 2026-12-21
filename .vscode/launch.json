@@ -4,23 +4,225 @@
         // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
         "version": "0.2.0",
         "configurations": [
+
                 {
-                        "type": "lldb",
+                        "name": "Debug (Server Inst1)",
+                        "type": "cppdbg",
                         "request": "launch",
-                        "name": "Debug (lldb)",
-                        "program": "${workspaceFolder}/build/bin/local/radiusd",
+                        "program": "/home/mchip/inst1/sbin/radiusd",
+                        "args": [
+                                "-Xx",
+                        ],
+                        "stopAtEntry": true,
+                        "cwd": "/home/mchip/inst1/sbin",
+                        "environment": [
+                                { "name": "DEBUGGER_ATTACHED", "value": "yes" }
+                        ],
+                        "externalConsole": false,
+                        "MIMode": "gdb",
+                        "miDebuggerArgs": "-ex 'set trace commands on' -ex 'set verbose on' -ex 'set debuginfod enabled off'",
+                        "setupCommands": [
+                            {
+                                "description": "Enable pretty-printing for gdb",
+                                "text": "-enable-pretty-printing",
+                                "ignoreFailures": true
+                            },
+                            {
+                                "description": "Set Disassembly Flavor to Intel",
+                                "text": "-gdb-set disassembly-flavor intel",
+                                "ignoreFailures": true
+                            },
+                            {
+                                "description": "Disable debuginfod",
+                                "text": "-gdb-set debuginfod enabled off",
+                                "ignoreFailures": true
+                            }
+                        ]
+                },
+                {
+                        "name": "Debug MT (Server Inst1)",
+                        "type": "cppdbg",
+                        "request": "launch",
+                        "program": "/home/mchip/inst1/sbin/radiusd",
+                        "args": [
+                                "-lstdout", "-f"
+                        ],
+                        "stopAtEntry": true,
+                        "cwd": "/home/mchip/inst1/sbin",
+                        "environment": [
+                                { "name": "DEBUGGER_ATTACHED", "value": "yes" }
+                        ],
+                        "externalConsole": false,
+                        "MIMode": "gdb",
+                        "miDebuggerArgs": "-ex 'set trace commands on' -ex 'set verbose on' -ex 'set debuginfod enabled off'",
+                        "setupCommands": [
+                            {
+                                "description": "Enable pretty-printing for gdb",
+                                "text": "-enable-pretty-printing",
+                                "ignoreFailures": true
+                            },
+                            {
+                                "description": "Set Disassembly Flavor to Intel",
+                                "text": "-gdb-set disassembly-flavor intel",
+                                "ignoreFailures": true
+                            },
+                            {
+                                "description": "Disable debuginfod",
+                                "text": "-gdb-set debuginfod enabled off",
+                                "ignoreFailures": true
+                            }
+                        ]
+                },
+                {
+                        "name": "Debug (Server Inst2)",
+                        "type": "cppdbg",
+                        "request": "launch",
+                        "program": "/home/mchip/inst2/sbin/radiusd",
                         "args": [
                                 "-X",
-                                "-D",
-                                "${workspaceFolder}/share",
-                                "-d",
-                                "${workspaceFolder}/raddb"
                         ],
-                        "cwd": "${workspaceFolder}",
-                        "env": {
-                                "FR_LIBRARY_PATH": "${workspaceFolder}/build/lib/local/.libs",
-                                "DEBUGGER_ATTACHED": "yes"
-                        }
+                        "stopAtEntry": true,
+                        "cwd": "/home/mchip/inst2/sbin",
+                        "environment": [
+                                { "name": "DEBUGGER_ATTACHED", "value": "yes" }
+                        ],
+                        "externalConsole": false,
+                        "MIMode": "gdb",
+                        "miDebuggerArgs": "-ex 'set trace commands on' -ex 'set verbose on' -ex 'set debuginfod enabled off'",
+                        "setupCommands": [
+                            {
+                                "description": "Enable pretty-printing for gdb",
+                                "text": "-enable-pretty-printing",
+                                "ignoreFailures": true
+                            },
+                            {
+                                "description": "Set Disassembly Flavor to Intel",
+                                "text": "-gdb-set disassembly-flavor intel",
+                                "ignoreFailures": true
+                            },
+                            {
+                                "description": "Disable debuginfod",
+                                "text": "-gdb-set debuginfod enabled off",
+                                "ignoreFailures": true
+                            }
+                        ]
+                },
+                {
+                        "name": "Debug (Client Inst1)",
+                        "type": "cppdbg",
+                        "request": "launch",
+                        "program": "/home/mchip/inst1/bin/radclient",
+                        "args": [
+                                "-x",
+                                "localhost",
+                                "auth",
+                                "testing123",
+                                "<",
+                                "./radclient-stdin"
+                        ],
+                        "stopAtEntry": true,
+                        "cwd": "/home/mchip/inst1/bin",
+                        "environment": [
+                                { "name": "DEBUGGER_ATTACHED", "value": "yes" }
+                        ],
+                        "externalConsole": false,
+                        "MIMode": "gdb",
+                        "miDebuggerArgs": "-ex 'set trace commands on' -ex 'set verbose on' -ex 'set debuginfod enabled off'",
+                        "setupCommands": [
+                            {
+                                "description": "Enable pretty-printing for gdb",
+                                "text": "-enable-pretty-printing",
+                                "ignoreFailures": true
+                            },
+                            {
+                                "description": "Set Disassembly Flavor to Intel",
+                                "text": "-gdb-set disassembly-flavor intel",
+                                "ignoreFailures": true
+                            },
+                            {
+                                "description": "Disable debuginfod",
+                                "text": "-gdb-set debuginfod enabled off",
+                                "ignoreFailures": true
+                            }
+                        ]
+                },
+                {
+                        "name": "Debug (Client Disc 1)",
+                        "type": "cppdbg",
+                        "request": "launch",
+                        "program": "/home/mchip/inst1/bin/radclient",
+                        "args": [
+                                "-x",
+                                "localhost",
+                                "disconnect",
+                                "testing123",
+                                "<",
+                                "./radclient-disc-stdin"
+                        ],
+                        "stopAtEntry": true,
+                        "cwd": "/home/mchip/inst1/bin",
+                        "environment": [
+                                { "name": "DEBUGGER_ATTACHED", "value": "yes" }
+                        ],
+                        "externalConsole": false,
+                        "MIMode": "gdb",
+                        "miDebuggerArgs": "-ex 'set trace commands on' -ex 'set verbose on' -ex 'set debuginfod enabled off'",
+                        "setupCommands": [
+                            {
+                                "description": "Enable pretty-printing for gdb",
+                                "text": "-enable-pretty-printing",
+                                "ignoreFailures": true
+                            },
+                            {
+                                "description": "Set Disassembly Flavor to Intel",
+                                "text": "-gdb-set disassembly-flavor intel",
+                                "ignoreFailures": true
+                            },
+                            {
+                                "description": "Disable debuginfod",
+                                "text": "-gdb-set debuginfod enabled off",
+                                "ignoreFailures": true
+                            }
+                        ]
+                },
+                {
+                        "name": "Debug (Client Inst2)",
+                        "type": "cppdbg",
+                        "request": "launch",
+                        "program": "/home/mchip/inst2/bin/radclient",
+                        "args": [
+                                "-x",
+                                "localhost",
+                                "auth",
+                                "testing123",
+                                "<",
+                                "./radclient-stdin"
+                        ],
+                        "stopAtEntry": true,
+                        "cwd": "/home/mchip/inst2/bin",
+                        "environment": [
+                                { "name": "DEBUGGER_ATTACHED", "value": "yes" }
+                        ],
+                        "externalConsole": false,
+                        "MIMode": "gdb",
+                        "miDebuggerArgs": "-ex 'set trace commands on' -ex 'set verbose on' -ex 'set debuginfod enabled off'",
+                        "setupCommands": [
+                            {
+                                "description": "Enable pretty-printing for gdb",
+                                "text": "-enable-pretty-printing",
+                                "ignoreFailures": true
+                            },
+                            {
+                                "description": "Set Disassembly Flavor to Intel",
+                                "text": "-gdb-set disassembly-flavor intel",
+                                "ignoreFailures": true
+                            },
+                            {
+                                "description": "Disable debuginfod",
+                                "text": "-gdb-set debuginfod enabled off",
+                                "ignoreFailures": true
+                            }
+                        ]
                 },
                 {
                         "type": "cppdbg",
@@ -41,6 +243,7 @@
                                 { "name": "DEBUGGER_ATTACHED", "value": "yes" }
                         ],
                         "MIMode": "gdb",
+                        "miDebuggerArgs": "-ex 'set trace commands on' -ex 'set verbose on' -ex 'set debuginfod enabled off'",
                         "setupCommands": [
                                 {
                                         "description": "Set solib",

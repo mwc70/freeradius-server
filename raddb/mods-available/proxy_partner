@@ -1,0 +1,15 @@
+# -*- text -*-
+#
+#  $Id$
+
+#
+#  The "proxy_partner" module.
+#
+
+proxy_partner {
+	issue_disconnects = yes
+	disconnect_locn = /home/mchip/inst1/bin/raddisconnect
+	disconnect_name = raddisconnect
+	secret = testing123
+	proxy_host = localhost
+}

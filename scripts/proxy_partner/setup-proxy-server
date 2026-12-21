@@ -1,0 +1,38 @@
+#! /bin/sh
+#
+# setup-procy-server	  Copy required configuration files for a proxy server installation
+#
+# Version:	$Id$
+#
+
+set -e
+
+# Check if the root directory argument was provided
+if [ -z "$1" ]; then
+    echo "Usage: $0 <root_directory>"
+    exit 1
+fi
+
+# Strip any trailing slash so path concatenation stays clean
+ROOT_DIR="${1%/}"
+
+# Verify the directory actually exists
+if [ ! -d "$ROOT_DIR" ]; then
+    echo "Error: Directory '$ROOT_DIR' does not exist."s
+    exit 1
+fi
+
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+
+# TODO: deal with /etc/raddb/certs
+
+cp $SCRIPT_DIR/raddisconnect $ROOT_DIR/bin
+cp $SCRIPT_DIR/eap $ROOT_DIR/etc/raddb/mods-available
+cp $SCRIPT_DIR/coa-proxy $ROOT_DIR/etc/raddb/sites-available/coa
+cp $SCRIPT_DIR/default-proxy $ROOT_DIR/etc/raddb/sites-available/default
+cp $SCRIPT_DIR/clients.conf $ROOT_DIR/etc/raddb
+cp $SCRIPT_DIR/proxy.conf $ROOT_DIR/etc/raddb
+ln -s $ROOT_DIR/etc/raddb/sites-available/coa $ROOT_DIR/etc/raddb/sites-enabled/coa
+ln -s $ROOT_DIR/etc/raddb/sites-available/status $ROOT_DIR/etc/raddb/sites-enabled/status
+
+exit $?
