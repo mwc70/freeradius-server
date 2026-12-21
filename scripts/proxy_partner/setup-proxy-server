@@ -32,6 +32,7 @@ cp $SCRIPT_DIR/coa-proxy $ROOT_DIR/etc/raddb/sites-available/coa
 cp $SCRIPT_DIR/default-proxy $ROOT_DIR/etc/raddb/sites-available/default
 cp $SCRIPT_DIR/clients.conf $ROOT_DIR/etc/raddb
 cp $SCRIPT_DIR/proxy.conf $ROOT_DIR/etc/raddb
+ln -s $ROOT_DIR/etc/raddb/mods-available/proxy_partner $ROOT_DIR/etc/raddb/mods-enabled/proxy_partner
 ln -s $ROOT_DIR/etc/raddb/sites-available/coa $ROOT_DIR/etc/raddb/sites-enabled/coa
 ln -s $ROOT_DIR/etc/raddb/sites-available/status $ROOT_DIR/etc/raddb/sites-enabled/status
 
