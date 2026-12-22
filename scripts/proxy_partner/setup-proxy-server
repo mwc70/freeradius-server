@@ -24,16 +24,16 @@ fi
 
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 
-# TODO: deal with /etc/raddb/certs
+# See /etc/raddb/certs/README.md for instructions on configuring certs.
 
-cp $SCRIPT_DIR/raddisconnect $ROOT_DIR/bin
-cp $SCRIPT_DIR/eap $ROOT_DIR/etc/raddb/mods-available
-cp $SCRIPT_DIR/coa-proxy $ROOT_DIR/etc/raddb/sites-available/coa
-cp $SCRIPT_DIR/default-proxy $ROOT_DIR/etc/raddb/sites-available/default
-cp $SCRIPT_DIR/clients.conf $ROOT_DIR/etc/raddb
-cp $SCRIPT_DIR/proxy.conf $ROOT_DIR/etc/raddb
-ln -s $ROOT_DIR/etc/raddb/mods-available/proxy_partner $ROOT_DIR/etc/raddb/mods-enabled/proxy_partner
-ln -s $ROOT_DIR/etc/raddb/sites-available/coa $ROOT_DIR/etc/raddb/sites-enabled/coa
-ln -s $ROOT_DIR/etc/raddb/sites-available/status $ROOT_DIR/etc/raddb/sites-enabled/status
+cp -f $SCRIPT_DIR/raddisconnect $ROOT_DIR/bin
+cp -f $SCRIPT_DIR/eap $ROOT_DIR/etc/raddb/mods-available
+cp -f $SCRIPT_DIR/coa-proxy $ROOT_DIR/etc/raddb/sites-available/coa
+cp -f $SCRIPT_DIR/default-proxy $ROOT_DIR/etc/raddb/sites-available/default
+cp -f $SCRIPT_DIR/clients.conf $ROOT_DIR/etc/raddb
+cp -f $SCRIPT_DIR/proxy.conf $ROOT_DIR/etc/raddb
+ln -f -s $ROOT_DIR/etc/raddb/mods-available/proxy_partner $ROOT_DIR/etc/raddb/mods-enabled/proxy_partner
+ln -f -s $ROOT_DIR/etc/raddb/sites-available/coa $ROOT_DIR/etc/raddb/sites-enabled/coa
+ln -f -s $ROOT_DIR/etc/raddb/sites-available/status $ROOT_DIR/etc/raddb/sites-enabled/status
 
 exit $?
