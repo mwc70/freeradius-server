@@ -7,14 +7,10 @@
 
 set -e
 
-# Check if the root directory argument was provided
-if [ -z "$1" ]; then
-    echo "Usage: $0 <root_directory>"
-    exit 1
-fi
+prefix="@prefix@"
 
 # Strip any trailing slash so path concatenation stays clean
-ROOT_DIR="${1%/}"
+ROOT_DIR="${prefix%/}"
 
 # Verify the directory actually exists
 if [ ! -d "$ROOT_DIR" ]; then
@@ -32,8 +28,8 @@ cp -f $SCRIPT_DIR/coa-proxy $ROOT_DIR/etc/raddb/sites-available/coa
 cp -f $SCRIPT_DIR/default-proxy $ROOT_DIR/etc/raddb/sites-available/default
 cp -f $SCRIPT_DIR/clients.conf $ROOT_DIR/etc/raddb
 cp -f $SCRIPT_DIR/proxy.conf $ROOT_DIR/etc/raddb
-ln -f -s $ROOT_DIR/etc/raddb/mods-available/proxy_partner $ROOT_DIR/etc/raddb/mods-enabled/proxy_partner
-ln -f -s $ROOT_DIR/etc/raddb/sites-available/coa $ROOT_DIR/etc/raddb/sites-enabled/coa
-ln -f -s $ROOT_DIR/etc/raddb/sites-available/status $ROOT_DIR/etc/raddb/sites-enabled/status
+(cd $ROOT_DIR/etc/raddb/mods-enabled && ln -f -s ../mods-available/proxy_partner proxy_partner)
+(cd $ROOT_DIR/etc/raddb/sites-enabled && ln -f -s ../sites-available/coa coa)
+(cd $ROOT_DIR/etc/raddb/sites-enabled && ln -f -s ../sites-available/status status)
 
 exit $?
