@@ -1,0 +1,47 @@
+#! /bin/sh
+#
+# raddisconnect	  Send a disconnect message to the local RADIUS server instance
+#
+# Version:	$Id$
+#
+
+prefix="/home/mchip/inst1"
+exec_prefix="${prefix}"
+bindir="${exec_prefix}/bin"
+
+usage() {
+	echo "Usage: raddisconnect user secret radius-server[:port] [nas-addr [nas-port [session-id station_id]]]" >&2
+	exit 1
+}
+
+radclient=$bindir/radclient
+if [ ! -x "$radclient" ] && [ -x ./radclient ]
+then
+	radclient=./radclient
+fi
+
+# Check the number of options.
+if [ $# -lt 2 ] || [ $# -gt 7 ]
+then
+	usage
+fi
+
+(
+	echo "User-Name = \"$1\""
+	echo "Message-Authenticator = 0x00"
+	if [ "$4" ]
+	then
+		echo "NAS-IP-Address = \"$4\""
+	fi
+#	if [ "$5" ]
+#	then
+#		echo "NAS-Port = \"$5\""
+#	fi
+	if [ "$6" ]
+	then
+		echo "Acct-Session-Id = \"$6\""
+		echo "Calling-Station-Id = \"$7\""
+	fi
+) | $radclient -x "$3" disconnect "$2"
+
+exit $?

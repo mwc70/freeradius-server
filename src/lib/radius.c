@@ -3085,6 +3085,7 @@ int rad_verify(RADIUS_PACKET *packet, RADIUSV11_UNUSED RADIUS_PACKET *original, 
 	int		rcode;
 #endif
 	char		buffer[32];
+	bool 		coa_disc_response = false;
 
 	if (!packet || !packet->data) return -1;
 
@@ -3153,10 +3154,6 @@ int rad_verify(RADIUS_PACKET *packet, RADIUSV11_UNUSED RADIUS_PACKET *original, 
 			case PW_CODE_ACCESS_REJECT:
 			case PW_CODE_ACCESS_CHALLENGE:
 			case PW_CODE_ACCOUNTING_RESPONSE:
-			case PW_CODE_DISCONNECT_ACK:
-			case PW_CODE_DISCONNECT_NAK:
-			case PW_CODE_COA_ACK:
-			case PW_CODE_COA_NAK:
 			case PW_CODE_PROTOCOL_ERROR:
 				if (!original) {
 					fr_strerror_printf("Cannot validate Message-Authenticator in response "
@@ -3165,12 +3162,39 @@ int rad_verify(RADIUS_PACKET *packet, RADIUSV11_UNUSED RADIUS_PACKET *original, 
 				}
 				memcpy(packet->data + 4, original->vector, AUTH_VECTOR_LEN);
 				break;
+
+			// !@MC: Cisco AP2800 Mobility Express v8.10.185.0 generates COA/DISCONNECT response authenticator
+			//       AND message authenticator attribute as if the message was a COA/DISCONNECT REQUEST.
+			case PW_CODE_DISCONNECT_ACK:
+			case PW_CODE_DISCONNECT_NAK:
+			case PW_CODE_COA_ACK:
+			case PW_CODE_COA_NAK:
+				if (!original) {
+					fr_strerror_printf("Cannot validate Message-Authenticator in response "
+							   "packet without a request packet");
+					return -1;
+				}
+				coa_disc_response = true;
+				memset(packet->data + 4, 0, AUTH_VECTOR_LEN);
+				break;
 			}
 
 			fr_hmac_md5(calc_auth_vector, packet->data, packet->data_len,
 				    (uint8_t const *) secret, strlen(secret));
 			if (rad_digest_cmp(calc_auth_vector, msg_auth_vector,
 				   sizeof(calc_auth_vector)) != 0) {
+
+				if (coa_disc_response) {
+					// Reevaluate using the standard algorithm
+					memcpy(packet->data + 4, original->vector, AUTH_VECTOR_LEN);
+					fr_hmac_md5(calc_auth_vector, packet->data, packet->data_len,
+							(uint8_t const *) secret, strlen(secret));
+					if (rad_digest_cmp(calc_auth_vector, msg_auth_vector,
+							sizeof(calc_auth_vector)) == 0) {
+						goto ok;
+					}
+				}
+
 				fr_strerror_printf("Received packet from %s with invalid Message-Authenticator!  "
 						   "(Shared secret is incorrect.)",
 						   inet_ntop(packet->src_ipaddr.af,
@@ -3180,7 +3204,7 @@ int rad_verify(RADIUS_PACKET *packet, RADIUSV11_UNUSED RADIUS_PACKET *original, 
 				return -1;
 			} /* else the message authenticator was good */
 
-			/*
+ok:			/*
 			 *	Reinitialize Authenticators.
 			 */
 			memcpy(&ptr[2], msg_auth_vector, AUTH_VECTOR_LEN);
@@ -3250,13 +3274,34 @@ int rad_verify(RADIUS_PACKET *packet, RADIUSV11_UNUSED RADIUS_PACKET *original, 
 	case PW_CODE_ACCESS_REJECT:
 	case PW_CODE_ACCESS_CHALLENGE:
 	case PW_CODE_ACCOUNTING_RESPONSE:
+	case PW_CODE_PROTOCOL_ERROR:
+		rcode = calc_replydigest(packet, original, secret);
+		if (rcode > 1) {
+			fr_strerror_printf("Received %s packet "
+					   "from home server %s port %d with invalid Response Authenticator!  "
+					   "(Shared secret is incorrect.)",
+					   fr_packet_codes[packet->code],
+					   inet_ntop(packet->src_ipaddr.af,
+						     &packet->src_ipaddr.ipaddr,
+						     buffer, sizeof(buffer)),
+					   packet->src_port);
+			return -1;
+		}
+		break;
+
+	// !@MC: Cisco AP2800 Mobility Express v8.10.185.0 generates COA/DISCONNECT response authenticator
+	//       AND message authenticator attribute as if the message was a COA/DISCONNECT REQUEST.
 	case PW_CODE_DISCONNECT_ACK:
 	case PW_CODE_DISCONNECT_NAK:
 	case PW_CODE_COA_ACK:
 	case PW_CODE_COA_NAK:
-	case PW_CODE_PROTOCOL_ERROR:
-		rcode = calc_replydigest(packet, original, secret);
+		rcode = calc_acctdigest(packet, secret);
 		if (rcode > 1) {
+			// Reevaluate using the standard algorithm
+			if (calc_replydigest(packet, original, secret) <= 1) {
+				break;
+			}
+
 			fr_strerror_printf("Received %s packet "
 					   "from home server %s port %d with invalid Response Authenticator!  "
 					   "(Shared secret is incorrect.)",

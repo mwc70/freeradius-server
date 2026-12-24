@@ -253,7 +253,9 @@ eap {
 		#  give advice which will work everywhere.  Instead,
 		#  we give general guidelines.
 		#
-		certificate_file = ${certdir}/server.pem
+		# !@mwc70
+		# certificate_file = ${certdir}/server.pem
+		certificate_file = ${certdir}/server-chain.pem
 
 		#  Trusted Root CA list
 		#
@@ -1171,7 +1173,9 @@ eap {
 		#  RADIUS server.  Or, some information to uniquely
 		#  identify it.
 		#
-	#	identity = "FreeRADIUS"
+		# !@mwc70
+		# identity = "FreeRADIUS"
+		identity = "Franklin"
 	}
 
 
